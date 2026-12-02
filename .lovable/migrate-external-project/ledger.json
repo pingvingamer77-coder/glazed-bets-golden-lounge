@@ -1,0 +1,104 @@
+{
+  "source": "github",
+  "repository": "https://github.com/pingvingamer77-coder/glazedbets-casino",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "TanStack Start + React 19 + Tailwind v4 app (src/routes/index.tsx, src/routes/__root.tsx, src/styles.css, src/lib/bot-api.server.ts, 6 API routes)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "schema",
+      "source": "drizzle/migrations/0000_bot_wallet_tables.sql (players, deposits, withdrawals, credit_deposit RPC)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "records",
+      "source": "Previous Lovable Cloud database (players, deposits, withdrawals)",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "No record export was in the repository; request CSV/JSON exports after preview."
+    },
+    {
+      "capability": "auth_identities",
+      "source": "No user auth flow in source (Connect Discord button is UI-only; players keyed by Minecraft ign)",
+      "outcome": "not_applicable",
+      "status": "completed",
+      "next_action": "None required for imported code."
+    },
+    {
+      "capability": "authorization",
+      "source": "Timing-safe BOT_API_KEY verification on bot API routes; RLS enabled with service_role-only grants on wallet tables",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "uploaded_file_bytes",
+      "source": "8 game artwork images referenced via .asset.json pointers from prior project",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "external_providers",
+      "source": "External Minecraft bot caller using BOT_API_KEY",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "Point the Minecraft bot to this project's published URL once published."
+    },
+    {
+      "capability": "public_endpoints",
+      "source": "/api/public/deposit, /api/public/withdrawals/pending, /api/public/withdrawals/complete, and /api/* mirrors",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "callbacks",
+      "source": "None detected",
+      "outcome": "not_applicable",
+      "status": "completed",
+      "next_action": "None."
+    },
+    {
+      "capability": "webhooks",
+      "source": "None separate from bot public_endpoints",
+      "outcome": "not_applicable",
+      "status": "completed",
+      "next_action": "None."
+    },
+    {
+      "capability": "schedules",
+      "source": "None detected",
+      "outcome": "not_applicable",
+      "status": "completed",
+      "next_action": "None."
+    },
+    {
+      "capability": "secrets",
+      "source": "BOT_API_KEY used in src/lib/bot-api.server.ts",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "cutover",
+      "source": "Minecraft bot endpoint URL",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Update external bot to call this project's published URL with the configured BOT_API_KEY."
+    },
+    {
+      "capability": "verification",
+      "source": "Build, routing test, browser render with all 8 images, DB schema, and bot API checks",
+      "outcome": "verify",
+      "status": "verified",
+      "next_action": "Import existing database records if desired, then publish and update the bot URL."
+    }
+  ]
+}

@@ -10,33 +10,182 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GamesRouteImport } from './routes/games'
+import { Route as LiveRouteImport } from './routes/live'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ApiDepositRouteImport } from './routes/api/deposit'
+import { Route as ApiVerifyRouteImport } from './routes/api/verify'
+import { Route as ApiPublicDepositRouteImport } from './routes/api/public/deposit'
+import { Route as ApiPublicVerifyRouteImport } from './routes/api/public/verify'
+import { Route as ApiWithdrawalsCompleteRouteImport } from './routes/api/withdrawals/complete'
+import { Route as ApiWithdrawalsPendingRouteImport } from './routes/api/withdrawals/pending'
+import { Route as ApiPublicWithdrawalsCompleteRouteImport } from './routes/api/public/withdrawals/complete'
+import { Route as ApiPublicWithdrawalsPendingRouteImport } from './routes/api/public/withdrawals/pending'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesRoute = GamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveRoute = LiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDepositRoute = ApiDepositRouteImport.update({
+  id: '/api/deposit',
+  path: '/api/deposit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVerifyRoute = ApiVerifyRouteImport.update({
+  id: '/api/verify',
+  path: '/api/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDepositRoute = ApiPublicDepositRouteImport.update({
+  id: '/api/public/deposit',
+  path: '/api/public/deposit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVerifyRoute = ApiPublicVerifyRouteImport.update({
+  id: '/api/public/verify',
+  path: '/api/public/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWithdrawalsCompleteRoute = ApiWithdrawalsCompleteRouteImport.update({
+  id: '/api/withdrawals/complete',
+  path: '/api/withdrawals/complete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWithdrawalsPendingRoute = ApiWithdrawalsPendingRouteImport.update({
+  id: '/api/withdrawals/pending',
+  path: '/api/withdrawals/pending',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWithdrawalsCompleteRoute =
+  ApiPublicWithdrawalsCompleteRouteImport.update({
+    id: '/api/public/withdrawals/complete',
+    path: '/api/public/withdrawals/complete',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWithdrawalsPendingRoute =
+  ApiPublicWithdrawalsPendingRouteImport.update({
+    id: '/api/public/withdrawals/pending',
+    path: '/api/public/withdrawals/pending',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/games': typeof GamesRoute
+  '/live': typeof LiveRoute
+  '/wallet': typeof WalletRoute
+  '/api/deposit': typeof ApiDepositRoute
+  '/api/verify': typeof ApiVerifyRoute
+  '/api/public/deposit': typeof ApiPublicDepositRoute
+  '/api/public/verify': typeof ApiPublicVerifyRoute
+  '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
+  '/api/withdrawals/pending': typeof ApiWithdrawalsPendingRoute
+  '/api/public/withdrawals/complete': typeof ApiPublicWithdrawalsCompleteRoute
+  '/api/public/withdrawals/pending': typeof ApiPublicWithdrawalsPendingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/games': typeof GamesRoute
+  '/live': typeof LiveRoute
+  '/wallet': typeof WalletRoute
+  '/api/deposit': typeof ApiDepositRoute
+  '/api/verify': typeof ApiVerifyRoute
+  '/api/public/deposit': typeof ApiPublicDepositRoute
+  '/api/public/verify': typeof ApiPublicVerifyRoute
+  '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
+  '/api/withdrawals/pending': typeof ApiWithdrawalsPendingRoute
+  '/api/public/withdrawals/complete': typeof ApiPublicWithdrawalsCompleteRoute
+  '/api/public/withdrawals/pending': typeof ApiPublicWithdrawalsPendingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/games': typeof GamesRoute
+  '/live': typeof LiveRoute
+  '/wallet': typeof WalletRoute
+  '/api/deposit': typeof ApiDepositRoute
+  '/api/verify': typeof ApiVerifyRoute
+  '/api/public/deposit': typeof ApiPublicDepositRoute
+  '/api/public/verify': typeof ApiPublicVerifyRoute
+  '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
+  '/api/withdrawals/pending': typeof ApiWithdrawalsPendingRoute
+  '/api/public/withdrawals/complete': typeof ApiPublicWithdrawalsCompleteRoute
+  '/api/public/withdrawals/pending': typeof ApiPublicWithdrawalsPendingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/games'
+    | '/live'
+    | '/wallet'
+    | '/api/deposit'
+    | '/api/verify'
+    | '/api/public/deposit'
+    | '/api/public/verify'
+    | '/api/withdrawals/complete'
+    | '/api/withdrawals/pending'
+    | '/api/public/withdrawals/complete'
+    | '/api/public/withdrawals/pending'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/games'
+    | '/live'
+    | '/wallet'
+    | '/api/deposit'
+    | '/api/verify'
+    | '/api/public/deposit'
+    | '/api/public/verify'
+    | '/api/withdrawals/complete'
+    | '/api/withdrawals/pending'
+    | '/api/public/withdrawals/complete'
+    | '/api/public/withdrawals/pending'
+  id:
+    | '__root__'
+    | '/'
+    | '/games'
+    | '/live'
+    | '/wallet'
+    | '/api/deposit'
+    | '/api/verify'
+    | '/api/public/deposit'
+    | '/api/public/verify'
+    | '/api/withdrawals/complete'
+    | '/api/withdrawals/pending'
+    | '/api/public/withdrawals/complete'
+    | '/api/public/withdrawals/pending'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GamesRoute: typeof GamesRoute
+  LiveRoute: typeof LiveRoute
+  WalletRoute: typeof WalletRoute
+  ApiDepositRoute: typeof ApiDepositRoute
+  ApiVerifyRoute: typeof ApiVerifyRoute
+  ApiPublicDepositRoute: typeof ApiPublicDepositRoute
+  ApiPublicVerifyRoute: typeof ApiPublicVerifyRoute
+  ApiWithdrawalsCompleteRoute: typeof ApiWithdrawalsCompleteRoute
+  ApiWithdrawalsPendingRoute: typeof ApiWithdrawalsPendingRoute
+  ApiPublicWithdrawalsCompleteRoute: typeof ApiPublicWithdrawalsCompleteRoute
+  ApiPublicWithdrawalsPendingRoute: typeof ApiPublicWithdrawalsPendingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +197,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games': {
+      id: '/games'
+      path: '/games'
+      fullPath: '/games'
+      preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live': {
+      id: '/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/deposit': {
+      id: '/api/deposit'
+      path: '/api/deposit'
+      fullPath: '/api/deposit'
+      preLoaderRoute: typeof ApiDepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/verify': {
+      id: '/api/verify'
+      path: '/api/verify'
+      fullPath: '/api/verify'
+      preLoaderRoute: typeof ApiVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/deposit': {
+      id: '/api/public/deposit'
+      path: '/api/public/deposit'
+      fullPath: '/api/public/deposit'
+      preLoaderRoute: typeof ApiPublicDepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/verify': {
+      id: '/api/public/verify'
+      path: '/api/public/verify'
+      fullPath: '/api/public/verify'
+      preLoaderRoute: typeof ApiPublicVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/withdrawals/complete': {
+      id: '/api/withdrawals/complete'
+      path: '/api/withdrawals/complete'
+      fullPath: '/api/withdrawals/complete'
+      preLoaderRoute: typeof ApiWithdrawalsCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/withdrawals/pending': {
+      id: '/api/withdrawals/pending'
+      path: '/api/withdrawals/pending'
+      fullPath: '/api/withdrawals/pending'
+      preLoaderRoute: typeof ApiWithdrawalsPendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/withdrawals/complete': {
+      id: '/api/public/withdrawals/complete'
+      path: '/api/public/withdrawals/complete'
+      fullPath: '/api/public/withdrawals/complete'
+      preLoaderRoute: typeof ApiPublicWithdrawalsCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/withdrawals/pending': {
+      id: '/api/public/withdrawals/pending'
+      path: '/api/public/withdrawals/pending'
+      fullPath: '/api/public/withdrawals/pending'
+      preLoaderRoute: typeof ApiPublicWithdrawalsPendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GamesRoute: GamesRoute,
+  LiveRoute: LiveRoute,
+  WalletRoute: WalletRoute,
+  ApiDepositRoute: ApiDepositRoute,
+  ApiVerifyRoute: ApiVerifyRoute,
+  ApiPublicDepositRoute: ApiPublicDepositRoute,
+  ApiPublicVerifyRoute: ApiPublicVerifyRoute,
+  ApiWithdrawalsCompleteRoute: ApiWithdrawalsCompleteRoute,
+  ApiWithdrawalsPendingRoute: ApiWithdrawalsPendingRoute,
+  ApiPublicWithdrawalsCompleteRoute: ApiPublicWithdrawalsCompleteRoute,
+  ApiPublicWithdrawalsPendingRoute: ApiPublicWithdrawalsPendingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
