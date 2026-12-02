@@ -19,6 +19,7 @@ import { Route as ApiPublicDepositRouteImport } from './routes/api/public/deposi
 import { Route as ApiPublicVerifyRouteImport } from './routes/api/public/verify'
 import { Route as ApiWithdrawalsCompleteRouteImport } from './routes/api/withdrawals/complete'
 import { Route as ApiWithdrawalsPendingRouteImport } from './routes/api/withdrawals/pending'
+import { Route as AuthDiscordCallbackRouteImport } from './routes/auth/discord/callback'
 import { Route as ApiPublicWithdrawalsCompleteRouteImport } from './routes/api/public/withdrawals/complete'
 import { Route as ApiPublicWithdrawalsPendingRouteImport } from './routes/api/public/withdrawals/pending'
 
@@ -72,6 +73,11 @@ const ApiWithdrawalsPendingRoute = ApiWithdrawalsPendingRouteImport.update({
   path: '/api/withdrawals/pending',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthDiscordCallbackRoute = AuthDiscordCallbackRouteImport.update({
+  id: '/auth/discord/callback',
+  path: '/auth/discord/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWithdrawalsCompleteRoute =
   ApiPublicWithdrawalsCompleteRouteImport.update({
     id: '/api/public/withdrawals/complete',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/api/public/verify': typeof ApiPublicVerifyRoute
   '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
   '/api/withdrawals/pending': typeof ApiWithdrawalsPendingRoute
+  '/auth/discord/callback': typeof AuthDiscordCallbackRoute
   '/api/public/withdrawals/complete': typeof ApiPublicWithdrawalsCompleteRoute
   '/api/public/withdrawals/pending': typeof ApiPublicWithdrawalsPendingRoute
 }
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/api/public/verify': typeof ApiPublicVerifyRoute
   '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
   '/api/withdrawals/pending': typeof ApiWithdrawalsPendingRoute
+  '/auth/discord/callback': typeof AuthDiscordCallbackRoute
   '/api/public/withdrawals/complete': typeof ApiPublicWithdrawalsCompleteRoute
   '/api/public/withdrawals/pending': typeof ApiPublicWithdrawalsPendingRoute
 }
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/api/public/verify': typeof ApiPublicVerifyRoute
   '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
   '/api/withdrawals/pending': typeof ApiWithdrawalsPendingRoute
+  '/auth/discord/callback': typeof AuthDiscordCallbackRoute
   '/api/public/withdrawals/complete': typeof ApiPublicWithdrawalsCompleteRoute
   '/api/public/withdrawals/pending': typeof ApiPublicWithdrawalsPendingRoute
 }
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/api/public/verify'
     | '/api/withdrawals/complete'
     | '/api/withdrawals/pending'
+    | '/auth/discord/callback'
     | '/api/public/withdrawals/complete'
     | '/api/public/withdrawals/pending'
   fileRoutesByTo: FileRoutesByTo
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/public/verify'
     | '/api/withdrawals/complete'
     | '/api/withdrawals/pending'
+    | '/auth/discord/callback'
     | '/api/public/withdrawals/complete'
     | '/api/public/withdrawals/pending'
   id:
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/api/public/verify'
     | '/api/withdrawals/complete'
     | '/api/withdrawals/pending'
+    | '/auth/discord/callback'
     | '/api/public/withdrawals/complete'
     | '/api/public/withdrawals/pending'
   fileRoutesById: FileRoutesById
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   ApiPublicVerifyRoute: typeof ApiPublicVerifyRoute
   ApiWithdrawalsCompleteRoute: typeof ApiWithdrawalsCompleteRoute
   ApiWithdrawalsPendingRoute: typeof ApiWithdrawalsPendingRoute
+  AuthDiscordCallbackRoute: typeof AuthDiscordCallbackRoute
   ApiPublicWithdrawalsCompleteRoute: typeof ApiPublicWithdrawalsCompleteRoute
   ApiPublicWithdrawalsPendingRoute: typeof ApiPublicWithdrawalsPendingRoute
 }
@@ -260,6 +273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWithdrawalsPendingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/discord/callback': {
+      id: '/auth/discord/callback'
+      path: '/auth/discord/callback'
+      fullPath: '/auth/discord/callback'
+      preLoaderRoute: typeof AuthDiscordCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/withdrawals/complete': {
       id: '/api/public/withdrawals/complete'
       path: '/api/public/withdrawals/complete'
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVerifyRoute: ApiPublicVerifyRoute,
   ApiWithdrawalsCompleteRoute: ApiWithdrawalsCompleteRoute,
   ApiWithdrawalsPendingRoute: ApiWithdrawalsPendingRoute,
+  AuthDiscordCallbackRoute: AuthDiscordCallbackRoute,
   ApiPublicWithdrawalsCompleteRoute: ApiPublicWithdrawalsCompleteRoute,
   ApiPublicWithdrawalsPendingRoute: ApiPublicWithdrawalsPendingRoute,
 }

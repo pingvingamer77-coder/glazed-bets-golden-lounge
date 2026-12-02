@@ -17,9 +17,9 @@ import towersArt from "@/assets/game-towers.jpg.asset.json";
 export const categories = ["All", "Originals", "Multiplayer", "Table"] as const;
 export type Category = (typeof categories)[number];
 
-const discordClientId = import.meta.env["VITE_DISCORD_CLIENT_ID"] ?? "YOUR_DISCORD_CLIENT_ID";
-const appUrl = import.meta.env["VITE_APP_URL"] ?? "YOUR_LOVABLE_URL";
-export const DISCORD_OAUTH_URL = `https://discord.com/oauth2/authorize?client_id=${discordClientId}&response_type=code&redirect_uri=${appUrl}/auth/discord/callback&scope=identify%20guilds.join`;
+const DISCORD_CLIENT_ID = "1577699591866810458";
+const DISCORD_REDIRECT_URI = "https://id-preview--a1b826eb-ec65-4e56-a756-96af8971831b.lovable.app/auth/discord/callback";
+export const DISCORD_OAUTH_URL = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT_URI)}&scope=identify`;
 
 export const gamesSearchSchema = z.object({
   tab: z.enum(categories).default("All"),
