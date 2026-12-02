@@ -1,5 +1,5 @@
 {
-  "source": "github",
+  "source": "code-archive (glazed-bets-casino-main.zip)",
   "repository": "https://github.com/pingvingamer77-coder/glazedbets-casino",
   "capabilities": [
     {
@@ -39,10 +39,10 @@
     },
     {
       "capability": "uploaded_file_bytes",
-      "source": "8 game artwork images referenced via .asset.json pointers from prior project",
-      "outcome": "migrate",
+      "source": "8 game artwork images; originals lived in the old project and were unreachable",
+      "outcome": "replace",
       "status": "verified",
-      "next_action": "None."
+      "next_action": "Regenerated in matching style; user can upload originals to swap."
     },
     {
       "capability": "external_providers",
@@ -95,7 +95,7 @@
     },
     {
       "capability": "verification",
-      "source": "Build, routing test, browser render with all 8 images, DB schema, and bot API checks",
+      "source": "Build OK, 5 tests pass, home page renders all 8 images, bot API 401 without key and 200 with key against new DB",
       "outcome": "verify",
       "status": "verified",
       "next_action": "Import existing database records if desired, then publish and update the bot URL."
