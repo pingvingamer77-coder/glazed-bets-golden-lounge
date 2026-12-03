@@ -7,10 +7,10 @@ export const Route = createFileRoute("/games")({
   validateSearch: zodValidator(gamesSearchSchema),
   head: () => ({
     meta: [
-      { title: "Games — GlazedBets" },
-      { name: "description", content: "Browse all GlazedBets games: Coinflip, Dice, Jackpot, Mines, Crash, Plinko, Blackjack, and Towers." },
-      { property: "og:title", content: "Games — GlazedBets" },
-      { property: "og:description", content: "Play Originals, Multiplayer, and Table games on GlazedBets." },
+      { title: "Games — GlazedFlip" },
+      { name: "description", content: "Browse all GlazedFlip games: Coinflip, Dice, Jackpot, Mines, Crash, Plinko, Blackjack, and Towers." },
+      { property: "og:title", content: "Games — GlazedFlip" },
+      { property: "og:description", content: "Play Originals, Multiplayer, and Table games on GlazedFlip." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

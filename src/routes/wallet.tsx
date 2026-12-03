@@ -7,10 +7,10 @@ import { Coin, Frost, PlayerCard } from "@/components/glazedbets-sections";
 export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
-      { title: "Wallet — GlazedBets" },
-      { name: "description", content: "View your GlazedBets balance, rank progress, and DonutSMP wallet status." },
-      { property: "og:title", content: "Wallet — GlazedBets" },
-      { property: "og:description", content: "Manage your GlazedBets coin balance and rank progress." },
+      { title: "Wallet — GlazedFlip" },
+      { name: "description", content: "View your GlazedFlip balance, rank progress, and DonutSMP wallet status." },
+      { property: "og:title", content: "Wallet — GlazedFlip" },
+      { property: "og:description", content: "Manage your GlazedFlip coin balance and rank progress." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -41,7 +41,7 @@ function WalletPage(): ReactElement {
                 <Coin className="size-4" /> Instant via DonutSMP Bot
               </p>
               <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                Send coins in-game to credit your GlazedBets balance automatically.
+                Send coins in-game to credit your GlazedFlip balance automatically.
               </p>
             </div>
             <div className="rounded-xl bg-background/70 p-4">

@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GlazedBets — The Sweetest Wins" },
+      { title: "GlazedFlip — The Sweetest Wins" },
       { name: "description", content: "Premium DonutSMP casino for Minecraft players: Coinflip, Dice and Jackpot." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "GlazedBets — The Sweetest Wins" },
+      { property: "og:title", content: "GlazedFlip — The Sweetest Wins" },
       { property: "og:description", content: "Premium DonutSMP casino for Minecraft players: Coinflip, Dice and Jackpot." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

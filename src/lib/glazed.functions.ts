@@ -1,0 +1,39 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const ignSchema = z.string().regex(/^[A-Za-z0-9_]{3,16}$/u);
+
+export const getPlayerBalance = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ ign: ignSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin
+      .from("players")
+      .select("balance")
+      .ilike("ign", data.ign)
+      .maybeSingle();
+    return { balance: row?.balance ?? 0 };
+  });
+
+export const getLiveBets = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("live_bets")
+    .select("id, ign, amount, game")
+    .order("created_at", { ascending: false })
+    .limit(10);
+  return data ?? [];
+});
+
+export const recordLiveBet = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ ign: ignSchema, amount: z.number().int().positive().max(1_000_000_000_000), game: z.enum(["Coinflip", "Dice"]) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: player } = await supabaseAdmin.from("players").select("ign").ilike("ign", data.ign).maybeSingle();
+    if (player === null) throw new Error("Player not found");
+    const { error } = await supabaseAdmin.from("live_bets").insert({ ign: player.ign, amount: data.amount, game: data.game });
+    if (error !== null) throw new Error("Could not record bet");
+    return { ok: true };
+  });

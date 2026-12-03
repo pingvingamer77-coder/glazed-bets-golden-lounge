@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Discord linking runs in POST /api/discord/link (src/lib/discord-link.server.ts); the bonus is paid via the `link_discord` DB function so it pays once per player and per Discord account.
+- Live bets are written only by the server (`recordLiveBet` server function); the table is read-only to the public.
+- Balances shown in the UI come from the database, never from localStorage alone.

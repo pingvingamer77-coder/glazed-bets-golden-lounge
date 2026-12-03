@@ -5,10 +5,10 @@ import { LiveBets } from "@/components/glazedbets-sections";
 export const Route = createFileRoute("/live")({
   head: () => ({
     meta: [
-      { title: "Live Bets — GlazedBets" },
-      { name: "description", content: "Watch live GlazedBets wins across Coinflip, Dice, Jackpot, Mines, Crash, and more." },
-      { property: "og:title", content: "Live Bets — GlazedBets" },
-      { property: "og:description", content: "Real-time wins happening on GlazedBets." },
+      { title: "Live Bets — GlazedFlip" },
+      { name: "description", content: "Watch live GlazedFlip wins across Coinflip, Dice, Jackpot, Mines, Crash, and more." },
+      { property: "og:title", content: "Live Bets — GlazedFlip" },
+      { property: "og:description", content: "Real-time wins happening on GlazedFlip." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

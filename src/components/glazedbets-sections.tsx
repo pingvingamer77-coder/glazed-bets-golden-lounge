@@ -3,6 +3,10 @@ import { Crown, Gamepad2, Home, LayoutGrid, Radio, Search, ShieldCheck, Sparkles
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 import { z } from "zod";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { DISCORD_OAUTH_URL } from "@/lib/discord";
+import { getLiveBets } from "@/lib/glazed.functions";
 import { FadeIn } from "@/components/FadeIn";
 import { getMcHeadUrl, usePlayerAuth } from "@/components/MinecraftAuthModal";
 import blackjackArt from "@/assets/game-blackjack.jpg.asset.json";
@@ -17,9 +21,7 @@ import towersArt from "@/assets/game-towers.jpg.asset.json";
 export const categories = ["All", "Originals", "Multiplayer", "Table"] as const;
 export type Category = (typeof categories)[number];
 
-const DISCORD_CLIENT_ID = "1577699591866810458";
-const DISCORD_REDIRECT_URI = "https://id-preview--a1b826eb-ec65-4e56-a756-96af8971831b.lovable.app/auth/discord/callback";
-export const DISCORD_OAUTH_URL = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT_URI)}&scope=identify`;
+export { DISCORD_OAUTH_URL } from "@/lib/discord";
 
 export const gamesSearchSchema = z.object({
   tab: z.enum(categories).default("All"),
@@ -45,11 +47,6 @@ const games: Array<Game> = [
   { name: "Towers", art: towersArt.url, tint: "from-primary/60", category: "Originals" },
 ];
 
-const bets = [
-  ["User123", 5000, "Coinflip"], ["DonutKing", 12_500, "Jackpot"], ["xX_Steve_Xx", 840, "Dice"],
-  ["GlazedGod", 32_000, "Crash"], ["CreeperFan", 2100, "Mines"], ["Notchy", 75_000, "Jackpot"],
-  ["SprinkleMC", 450, "Plinko"], ["EnderPearl", 9900, "Blackjack"],
-] as const;
 
 export function Coin({ className = "size-5" }: { className?: string }): ReactElement {
   return (
@@ -73,7 +70,7 @@ export function Header(): ReactElement {
           <span className="grid size-9 place-items-center rounded-full bg-neon glow-pink">
             <span className="size-3 rounded-full bg-background" />
           </span>
-          <span className="hidden text-xl font-black sm:inline">Glazed<span className="text-neon">Bets</span></span>
+          <span className="hidden text-xl font-black sm:inline">Glazed<span className="text-neon">Flip</span></span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">
           <Link to="/games" className={`flex items-center gap-2 rounded-xl px-3 py-2 font-extrabold transition ${pathname === "/games" ? "bg-card text-foreground" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}>
@@ -87,7 +84,7 @@ export function Header(): ReactElement {
           <div className="flex items-center gap-2 rounded-l-xl border-2 border-r-0 border-border bg-card px-3 py-1.5" aria-label="Wallet Balance">
             <Coin />
             <span className="font-black text-gold tabular-nums">
-              {player !== null ? player.balance.toLocaleString("en-US") : "24.5K"}
+              {player !== null ? player.balance.toLocaleString("en-US") : "0"}
             </span>
           </div>
           <Link to="/wallet" aria-label="Wallet" className="rounded-r-xl bg-secondary px-3 py-2 text-secondary-foreground shadow-[inset_0_-3px_0_rgb(0_0_0/0.25)]">
@@ -146,7 +143,7 @@ export function PlayerCard(): ReactElement {
           <p className="truncate text-xl font-black">{player !== null ? player.ign : "Guest Player"}</p>
           <p className="flex items-center gap-1.5 font-black text-gold">
             <Coin className="size-4" />
-            {player !== null ? player.balance.toLocaleString("en-US") : "24,580"}
+            {player !== null ? player.balance.toLocaleString("en-US") : "0"}
           </p>
           <span className="mt-1 inline-flex items-center gap-1 rounded-lg bg-secondary/15 px-2 py-0.5 text-sm font-extrabold text-secondary">
             <Crown className="size-4" /> Sprinkle Rank
@@ -172,7 +169,7 @@ export function Hero(): ReactElement {
       <img src={jackpotArt.url} alt="" fetchPriority="high" className="absolute -right-6 bottom-0 h-full w-40 object-cover opacity-90 [mask-image:linear-gradient(to_left,black_40%,transparent)] sm:w-64" />
       <div className="relative max-w-sm">
         <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-secondary"><Sparkles className="size-4" /> Built for DonutSMP</span>
-        <h1 className="mt-2 text-3xl font-black leading-tight sm:text-4xl">GlazedBets — <span className="text-neon">The Sweetest Wins.</span></h1>
+        <h1 className="mt-2 text-3xl font-black leading-tight sm:text-4xl">GlazedFlip — <span className="text-neon">The Sweetest Wins.</span></h1>
         <Link to="/games" className="mt-5 inline-block rounded-xl bg-neon px-6 py-3 font-black text-primary-foreground shadow-[inset_0_-4px_0_rgb(0_0_0/0.25)] glow-pink transition hover:scale-105">
           Play Now
         </Link>
@@ -253,7 +250,9 @@ export function GamesSection({
 }
 
 export function LiveBets({ fullHeight = false }: { fullHeight?: boolean }): ReactElement {
-  const rows = [...bets, ...bets];
+  const fetchBets = useServerFn(getLiveBets);
+  const { data: bets = [] } = useQuery({ queryKey: ["live_bets"], queryFn: () => fetchBets(), refetchInterval: 5000 });
+  const rows = bets;
   return (
     <FadeIn delay={0.1} className={fullHeight ? "" : "lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)]"}>
       <aside className="relative h-full rounded-2xl border-2 border-border bg-card p-4">
@@ -266,9 +265,10 @@ export function LiveBets({ fullHeight = false }: { fullHeight?: boolean }): Reac
           Live Bets
         </p>
         <div className={`relative overflow-hidden ${fullHeight ? "h-[28rem]" : "h-72 lg:h-[calc(100%-2rem)]"}`}>
-          <ul className="animate-ticker space-y-2">
-            {rows.map(([user, amount, game], i) => (
-              <li key={`${user}-${i}`} className="rounded-xl bg-background/70 p-3 text-sm font-semibold">
+          {rows.length === 0 && <p className="py-6 text-center text-sm font-bold text-muted-foreground">No bets yet.</p>}
+          <ul className="space-y-2">
+            {rows.map(({ id, ign: user, amount, game }) => (
+              <li key={id} className="rounded-xl bg-background/70 p-3 text-sm font-semibold">
                 <span className="font-black">{user}</span> <span className="text-muted-foreground">won</span>{" "}
                 <span className="inline-flex items-center gap-1 font-black text-gold"><Coin className="size-3.5" />{amount.toLocaleString("en-US")}</span>{" "}
                 <span className="text-muted-foreground">on</span> <span className="font-black text-secondary">{game}</span>
@@ -286,7 +286,7 @@ export function Footer(): ReactElement {
   return (
     <footer className="border-t-2 border-border pb-24 lg:pb-0">
       <FadeIn delay={0.05} className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm font-bold text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 GlazedBets. Not affiliated with Mojang or DonutSMP.</p>
+        <p>© 2026 GlazedFlip. Not affiliated with Mojang or DonutSMP.</p>
         <nav className="flex gap-6">
           <a href="#" className="hover:text-foreground">Terms of Service</a>
           <a href="#" className="flex items-center gap-1 hover:text-foreground"><ShieldCheck className="size-4" />Fairness</a>

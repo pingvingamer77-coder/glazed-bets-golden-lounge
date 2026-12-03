@@ -8,9 +8,9 @@ export const Route = createFileRoute("/")({
   validateSearch: zodValidator(gamesSearchSchema),
   head: () => ({
     meta: [
-      { title: "GlazedBets — The Sweetest Wins" },
+      { title: "GlazedFlip — The Sweetest Wins" },
       { name: "description", content: "Premium DonutSMP casino: Coinflip, Dice, Jackpot, Mines, Crash and more." },
-      { property: "og:title", content: "GlazedBets — The Sweetest Wins" },
+      { property: "og:title", content: "GlazedFlip — The Sweetest Wins" },
       { property: "og:description", content: "Premium DonutSMP casino for Minecraft players." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

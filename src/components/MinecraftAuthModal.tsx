@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { getPlayerBalance } from "@/lib/glazed.functions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const STORAGE_KEY = "glazedbets_player";
@@ -14,6 +15,7 @@ export interface PlayerSession {
 interface PlayerAuthContextValue {
   player: PlayerSession | null;
   openAuthModal: () => void;
+  setBalance: (balance: number) => void;
   logout: () => void;
 }
 
@@ -54,7 +56,11 @@ export function PlayerAuthProvider({ children }: { children: ReactNode }): React
       if (raw === null) return;
       const parsed = JSON.parse(raw) as Partial<PlayerSession>;
       if (typeof parsed.ign === "string" && isValidMinecraftIgn(parsed.ign) && typeof parsed.balance === "number") {
-        setPlayer({ ign: parsed.ign, balance: parsed.balance });
+        const ign = parsed.ign;
+        setPlayer({ ign, balance: 0 });
+        void getPlayerBalance({ data: { ign } })
+          .then(({ balance }) => savePlayer({ ign, balance }))
+          .catch(() => undefined);
       }
     } catch {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -70,6 +76,15 @@ export function PlayerAuthProvider({ children }: { children: ReactNode }): React
     }
   };
 
+  const setBalance = (balance: number): void => {
+    setPlayer((prev) => {
+      if (prev === null) return prev;
+      const next = { ...prev, balance };
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
   const logout = (): void => {
     setPlayer(null);
     try {
@@ -80,7 +95,7 @@ export function PlayerAuthProvider({ children }: { children: ReactNode }): React
   };
 
   return (
-    <PlayerAuthContext.Provider value={{ player, openAuthModal: () => setOpen(true), logout }}>
+    <PlayerAuthContext.Provider value={{ player, openAuthModal: () => setOpen(true), setBalance, logout }}>
       {children}
       <MinecraftAuthModal open={open} onOpenChange={setOpen} player={player} onVerified={savePlayer} onLogout={logout} />
     </PlayerAuthContext.Provider>

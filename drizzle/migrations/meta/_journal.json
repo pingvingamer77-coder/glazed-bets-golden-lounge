@@ -15,6 +15,13 @@
       "when": 1796249162500,
       "tag": "0001_create_verifications_table",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796333967786,
+      "tag": "0002_live_bets_and_discord_link",
+      "breakpoints": true
     }
   ]
 }

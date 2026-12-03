@@ -36,10 +36,37 @@ export type Database = {
         }
         Relationships: []
       }
+      live_bets: {
+        Row: {
+          amount: number
+          created_at: string
+          game: string
+          id: string
+          ign: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          game: string
+          id?: string
+          ign: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          game?: string
+          id?: string
+          ign?: string
+        }
+        Relationships: []
+      }
       players: {
         Row: {
           balance: number
           created_at: string
+          discord_id: string | null
+          discord_linked: boolean
           id: string
           ign: string
           updated_at: string
@@ -48,6 +75,8 @@ export type Database = {
         Insert: {
           balance?: number
           created_at?: string
+          discord_id?: string | null
+          discord_linked?: boolean
           id?: string
           ign: string
           updated_at?: string
@@ -55,6 +84,8 @@ export type Database = {
         Update: {
           balance?: number
           created_at?: string
+          discord_id?: string | null
+          discord_linked?: boolean
           id?: string
           ign?: string
           updated_at?: string
@@ -132,6 +163,13 @@ export type Database = {
       credit_deposit: {
         Args: { _amount: number; _ign: string }
         Returns: number
+      }
+      link_discord: {
+        Args: { _bonus: number; _discord_id: string; _ign: string }
+        Returns: {
+          balance: number
+          status: string
+        }[]
       }
       record_verification: {
         Args: { _amount: number; _ign: string }

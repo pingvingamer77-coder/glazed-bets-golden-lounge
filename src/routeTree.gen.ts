@@ -15,6 +15,7 @@ import { Route as LiveRouteImport } from './routes/live'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ApiDepositRouteImport } from './routes/api/deposit'
 import { Route as ApiVerifyRouteImport } from './routes/api/verify'
+import { Route as ApiDiscordLinkRouteImport } from './routes/api/discord/link'
 import { Route as ApiPublicDepositRouteImport } from './routes/api/public/deposit'
 import { Route as ApiPublicVerifyRouteImport } from './routes/api/public/verify'
 import { Route as ApiWithdrawalsCompleteRouteImport } from './routes/api/withdrawals/complete'
@@ -51,6 +52,11 @@ const ApiDepositRoute = ApiDepositRouteImport.update({
 const ApiVerifyRoute = ApiVerifyRouteImport.update({
   id: '/api/verify',
   path: '/api/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDiscordLinkRoute = ApiDiscordLinkRouteImport.update({
+  id: '/api/discord/link',
+  path: '/api/discord/link',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicDepositRoute = ApiPublicDepositRouteImport.update({
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/api/deposit': typeof ApiDepositRoute
   '/api/verify': typeof ApiVerifyRoute
+  '/api/discord/link': typeof ApiDiscordLinkRoute
   '/api/public/deposit': typeof ApiPublicDepositRoute
   '/api/public/verify': typeof ApiPublicVerifyRoute
   '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/api/deposit': typeof ApiDepositRoute
   '/api/verify': typeof ApiVerifyRoute
+  '/api/discord/link': typeof ApiDiscordLinkRoute
   '/api/public/deposit': typeof ApiPublicDepositRoute
   '/api/public/verify': typeof ApiPublicVerifyRoute
   '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/api/deposit': typeof ApiDepositRoute
   '/api/verify': typeof ApiVerifyRoute
+  '/api/discord/link': typeof ApiDiscordLinkRoute
   '/api/public/deposit': typeof ApiPublicDepositRoute
   '/api/public/verify': typeof ApiPublicVerifyRoute
   '/api/withdrawals/complete': typeof ApiWithdrawalsCompleteRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/deposit'
     | '/api/verify'
+    | '/api/discord/link'
     | '/api/public/deposit'
     | '/api/public/verify'
     | '/api/withdrawals/complete'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/deposit'
     | '/api/verify'
+    | '/api/discord/link'
     | '/api/public/deposit'
     | '/api/public/verify'
     | '/api/withdrawals/complete'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/deposit'
     | '/api/verify'
+    | '/api/discord/link'
     | '/api/public/deposit'
     | '/api/public/verify'
     | '/api/withdrawals/complete'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   ApiDepositRoute: typeof ApiDepositRoute
   ApiVerifyRoute: typeof ApiVerifyRoute
+  ApiDiscordLinkRoute: typeof ApiDiscordLinkRoute
   ApiPublicDepositRoute: typeof ApiPublicDepositRoute
   ApiPublicVerifyRoute: typeof ApiPublicVerifyRoute
   ApiWithdrawalsCompleteRoute: typeof ApiWithdrawalsCompleteRoute
@@ -243,6 +256,13 @@ declare module '@tanstack/react-router' {
       path: '/api/verify'
       fullPath: '/api/verify'
       preLoaderRoute: typeof ApiVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/discord/link': {
+      id: '/api/discord/link'
+      path: '/api/discord/link'
+      fullPath: '/api/discord/link'
+      preLoaderRoute: typeof ApiDiscordLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/deposit': {
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   WalletRoute: WalletRoute,
   ApiDepositRoute: ApiDepositRoute,
   ApiVerifyRoute: ApiVerifyRoute,
+  ApiDiscordLinkRoute: ApiDiscordLinkRoute,
   ApiPublicDepositRoute: ApiPublicDepositRoute,
   ApiPublicVerifyRoute: ApiPublicVerifyRoute,
   ApiWithdrawalsCompleteRoute: ApiWithdrawalsCompleteRoute,
