@@ -1,10 +1,13 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleComplete, handleDeposit, handlePending, handleVerifyGet, handleVerifyPost } from "@/lib/bot-api.server";
 import { formatCountdown, generateVerificationAmount, isValidMinecraftIgn } from "@/components/MinecraftAuthModal";
 
 const originalBotApiKey = process.env["BOT_API_KEY"];
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc } }));
 
 afterEach(() => {
+  rpc.mockReset();
   if (originalBotApiKey === undefined) {
     delete process.env["BOT_API_KEY"];
   } else {
@@ -13,6 +16,68 @@ afterEach(() => {
 });
 
 describe("bot-api auth and input validation", () => {
+  it("requires the exact Bearer header for verification and deposits", async () => {
+    process.env["BOT_API_KEY"] = "test-secret-key";
+    for (const headers of [
+      { Authorization: "bearer test-secret-key" },
+      { Authorization: "Bearer wrong-key", "x-api-key": "test-secret-key" },
+      { "x-api-key": "test-secret-key" },
+    ]) {
+      for (const handler of [handleVerifyPost, handleDeposit]) {
+        expect((await handler(new Request("http://localhost/api/public/verify", {
+          method: "POST", headers, body: JSON.stringify({ username: "Steve", amount: 123 }),
+        }))).status).toBe(401);
+      }
+    }
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("accepts username and a numeric-string verification amount", async () => {
+    process.env["BOT_API_KEY"] = "test-secret-key";
+    rpc.mockResolvedValue({ data: "verification-id", error: null });
+    const response = await handleVerifyPost(new Request("http://localhost/api/public/verify", {
+      method: "POST", headers: { Authorization: "Bearer test-secret-key" },
+      body: JSON.stringify({ username: "Steve", amount: "123" }),
+    }));
+    expect(response.status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("record_verification", { _ign: "Steve", _amount: 123 });
+  });
+
+  it("accepts username for deposits and credits the validated amount", async () => {
+    process.env["BOT_API_KEY"] = "test-secret-key";
+    rpc.mockResolvedValue({ data: 500, error: null });
+    const response = await handleDeposit(new Request("http://localhost/api/public/deposit", {
+      method: "POST", headers: { Authorization: "Bearer test-secret-key" },
+      body: JSON.stringify({ username: "Steve", amount: "500" }),
+    }));
+    expect(response.status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("credit_deposit", { _ign: "Steve", _amount: 500 });
+  });
+
+  it("rejects malformed amounts and conflicting player names before any database write", async () => {
+    process.env["BOT_API_KEY"] = "test-secret-key";
+    for (const body of [
+      { username: "Steve", amount: true },
+      { username: "Steve", amount: "123.5" },
+      { username: "Steve", amount: "123abc" },
+      { username: "Steve", amount: 1000 },
+      { username: "Steve", ign: "Alex", amount: 123 },
+    ]) {
+      expect((await handleVerifyPost(new Request("http://localhost/api/public/verify", {
+        method: "POST", headers: { Authorization: "Bearer test-secret-key" }, body: JSON.stringify(body),
+      }))).status).toBe(400);
+    }
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("polls only the exact generated code without requiring the bot header", async () => {
+    rpc.mockResolvedValueOnce({ data: [], error: null })
+      .mockResolvedValueOnce({ data: [{ ign: "Steve", balance: 500 }], error: null });
+    expect((await handleVerifyGet(new Request("http://localhost/api/verify?ign=Steve&amount=124"))).status).toBe(404);
+    const response = await handleVerifyGet(new Request("http://localhost/api/verify?ign=Steve&amount=123"));
+    expect(await response.json()).toEqual({ verified: true, ign: "Steve", balance: 500 });
+    expect(rpc).toHaveBeenLastCalledWith("check_verification", { _ign: "Steve", _amount: 123 });
+  });
   it("rejects unauthorized requests with 401 across all endpoints", async () => {
     process.env["BOT_API_KEY"] = "test-secret-key";
     const req = new Request("http://localhost/api/public/deposit", {

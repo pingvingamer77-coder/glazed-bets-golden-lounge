@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Bot verification and deposits use native public server routes, require an exact Bearer BOT_API_KEY header, and normalize username/ign plus numeric amounts before calling database functions; no Edge Function gateway is involved.
 - Discord linking runs in POST /api/discord/link (src/lib/discord-link.server.ts); the bonus is paid via the `link_discord` DB function so it pays once per player and per Discord account.
 - Live bets are written only by the server (`recordLiveBet` server function); the table has no public access; the sidebar reads it via the `getLiveBets` server function.
 - Balances shown in the UI come from the database, never from localStorage alone.

@@ -3,16 +3,27 @@ import { z } from "zod";
 import type { supabaseAdmin as SupabaseAdmin } from "@/integrations/supabase/client.server";
 
 const ignSchema = z.string().regex(/^[A-Za-z0-9_]{3,16}$/u);
-const depositSchema = z.object({ ign: ignSchema, amount: z.number().int().positive().max(1_000_000_000_000) });
+const amountInput = z.union([z.number(), z.string().regex(/^\d{1,13}$/u).transform(Number)]);
+const playerPayload = z.object({ ign: ignSchema.optional(), username: ignSchema.optional(), amount: amountInput })
+  .refine((value) => value.ign !== undefined || value.username !== undefined, "Player name is required")
+  .refine((value) => value.ign === undefined || value.username === undefined || value.ign.toLowerCase() === value.username.toLowerCase(), "Conflicting player names")
+  .transform((value) => ({ ign: value.username ?? value.ign ?? "", amount: value.amount }));
+const depositSchema = playerPayload.pipe(z.object({ ign: ignSchema, amount: z.number().int().positive().max(1_000_000_000_000) }));
 const completeSchema = z.object({ id: z.uuid() });
 const verifySchema = z.object({ ign: ignSchema, amount: z.number().int().min(100).max(999) });
+const verifyPostSchema = playerPayload.pipe(verifySchema);
 
-function isAuthorized(request: Request): boolean {
+function isAuthorized(request: Request, bearerOnly = false): boolean {
   const expected = process.env["BOT_API_KEY"] ?? "";
   if (expected === "") {
     return false;
   }
   const auth = request.headers.get("authorization") ?? "";
+  if (bearerOnly) {
+    const a = Buffer.from(auth);
+    const b = Buffer.from(`Bearer ${expected}`);
+    return a.length === b.length && timingSafeEqual(a, b);
+  }
   const provided = auth.startsWith("Bearer ") ? auth.slice(7) : (request.headers.get("x-api-key") ?? "");
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
@@ -70,12 +81,12 @@ export async function handleComplete(request: Request): Promise<Response> {
 }
 
 export async function handleDeposit(request: Request): Promise<Response> {
-  if (!isAuthorized(request)) {
+  if (!isAuthorized(request, true)) {
     return unauthorized();
   }
   const parsed = depositSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return Response.json({ error: "Invalid body: need { ign, amount }" }, { status: 400 });
+    return Response.json({ error: "Invalid body: need { username or ign, amount }" }, { status: 400 });
   }
   const db = await admin();
   const { data, error } = await db.rpc("credit_deposit", { _ign: parsed.data.ign, _amount: parsed.data.amount });
@@ -86,12 +97,12 @@ export async function handleDeposit(request: Request): Promise<Response> {
 }
 
 export async function handleVerifyPost(request: Request): Promise<Response> {
-  if (!isAuthorized(request)) {
+  if (!isAuthorized(request, true)) {
     return unauthorized();
   }
-  const parsed = verifySchema.safeParse(await request.json().catch(() => null));
+  const parsed = verifyPostSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return Response.json({ error: "Invalid body: need { ign, amount (100-999) }" }, { status: 400 });
+    return Response.json({ error: "Invalid body: need { username or ign, amount (100-999) }" }, { status: 400 });
   }
   const db = await admin();
   const { data, error } = await db.rpc("record_verification", {
