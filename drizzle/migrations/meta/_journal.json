@@ -22,6 +22,13 @@
       "when": 1796333967786,
       "tag": "0002_live_bets_and_discord_link",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796334503581,
+      "tag": "0003_lock_live_bets_reads",
+      "breakpoints": true
     }
   ]
 }
