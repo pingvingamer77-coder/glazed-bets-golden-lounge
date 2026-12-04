@@ -1,10 +1,10 @@
-import { createContext, useContext, useEffect, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
 import { getPlayerBalance } from "@/lib/glazed.functions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const STORAGE_KEY = "glazedbets_player";
 const VERIFY_DURATION_SECONDS = 300;
-const POLL_INTERVAL_MS = 5000;
+const POLL_INTERVAL_MS = 3000;
 const IGN_PATTERN = /^[A-Za-z0-9_]{3,16}$/u;
 
 export interface PlayerSession {
@@ -67,14 +67,14 @@ export function PlayerAuthProvider({ children }: { children: ReactNode }): React
     }
   }, []);
 
-  const savePlayer = (next: PlayerSession): void => {
+  const savePlayer = useCallback((next: PlayerSession): void => {
     setPlayer(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       // Ignore storage quota or private-mode errors
     }
-  };
+  }, []);
 
   const setBalance = (balance: number): void => {
     setPlayer((prev) => {
@@ -148,31 +148,45 @@ function MinecraftAuthModal({
     return () => window.clearInterval(timer);
   }, [open, step, isExpired]);
 
+  const onVerifiedRef = useRef(onVerified);
+  onVerifiedRef.current = onVerified;
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
+
   useEffect(() => {
-    if (!open || step !== 3 || isExpired) return;
+    // Stops automatically when the timer hits 0 (isExpired) or the modal closes.
+    if (!open || step !== 3 || isExpired || ign === "") return;
     const controller = new AbortController();
+    let done = false;
+    let interval = 0;
     const poll = async (): Promise<void> => {
+      if (done) return;
       try {
         const url = `/api/verify?ign=${encodeURIComponent(ign)}&amount=${amount}`;
         const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        if (res.status !== 200) return;
-        const data = (await res.json()) as { ign?: unknown; balance?: unknown };
-        const verifiedIgn = typeof data.ign === "string" ? data.ign : ign;
-        const verifiedBalance = typeof data.balance === "number" ? data.balance : 0;
-        onVerified({ ign: verifiedIgn, balance: verifiedBalance });
-        setStep(4);
+        if (!res.ok) return;
+        const data = (await res.json()) as { success?: unknown; player?: { ign?: unknown; balance?: unknown } };
+        if (data.success !== true || done) return;
+        done = true;
+        window.clearInterval(interval);
+        const verifiedIgn = typeof data.player?.ign === "string" ? data.player.ign : ign;
+        const rawBalance = Number(data.player?.balance);
+        onVerifiedRef.current({ ign: verifiedIgn, balance: Number.isFinite(rawBalance) ? rawBalance : 0 });
+        onOpenChangeRef.current(false);
       } catch {
         // Ignore transient network errors or aborts while polling
       }
     };
-    const interval = window.setInterval(() => {
+    interval = window.setInterval(() => {
       void poll();
     }, POLL_INTERVAL_MS);
+    void poll();
     return () => {
+      done = true;
       controller.abort();
       window.clearInterval(interval);
     };
-  }, [open, step, isExpired, ign, amount, onVerified]);
+  }, [open, step, isExpired, ign, amount]);
 
   const handleStep1Submit = (e: FormEvent): void => {
     e.preventDefault();

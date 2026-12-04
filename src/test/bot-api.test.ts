@@ -73,9 +73,10 @@ describe("bot-api auth and input validation", () => {
   it("polls only the exact generated code without requiring the bot header", async () => {
     rpc.mockResolvedValueOnce({ data: [], error: null })
       .mockResolvedValueOnce({ data: [{ ign: "Steve", balance: 500 }], error: null });
-    expect((await handleVerifyGet(new Request("http://localhost/api/verify?ign=Steve&amount=124"))).status).toBe(404);
+    const miss = await handleVerifyGet(new Request("http://localhost/api/verify?ign=Steve&amount=124"));
+    expect(await miss.json()).toEqual({ success: false });
     const response = await handleVerifyGet(new Request("http://localhost/api/verify?ign=Steve&amount=123"));
-    expect(await response.json()).toEqual({ verified: true, ign: "Steve", balance: 500 });
+    expect(await response.json()).toEqual({ success: true, player: { ign: "Steve", balance: 500 } });
     expect(rpc).toHaveBeenLastCalledWith("check_verification", { _ign: "Steve", _amount: 123 });
   });
   it("rejects unauthorized requests with 401 across all endpoints", async () => {

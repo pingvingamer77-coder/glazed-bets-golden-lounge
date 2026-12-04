@@ -137,10 +137,10 @@ export async function handleVerifyGet(request: Request): Promise<Response> {
   }
   const match = data?.[0];
   if (match === undefined) {
-    return Response.json({ verified: false }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ success: false }, { status: 200, headers: { "Cache-Control": "no-store" } });
   }
   return Response.json(
-    { verified: true, ign: match.ign, balance: match.balance },
+    { success: true, player: { ign: match.ign, balance: Number(match.balance) } },
     { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }
