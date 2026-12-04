@@ -40,24 +40,24 @@ async function admin(): Promise<typeof SupabaseAdmin> {
 }
 
 export async function handlePending(request: Request): Promise<Response> {
-  if (!isAuthorized(request)) {
+  if (!isAuthorized(request, true)) {
     return unauthorized();
   }
   const db = await admin();
   const { data, error } = await db
     .from("withdrawals")
-    .select("id, ign, amount, status")
+    .select("id, ign, amount")
     .eq("status", "pending")
     .order("created_at", { ascending: true })
-    .limit(50);
+    .limit(1);
   if (error !== null) {
     return Response.json({ error: "Database error" }, { status: 500 });
   }
-  return Response.json(data);
+  return Response.json(data.map((w) => ({ id: w.id, ign: w.ign, amount: Number(w.amount) })), { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function handleComplete(request: Request): Promise<Response> {
-  if (!isAuthorized(request)) {
+  if (!isAuthorized(request, true)) {
     return unauthorized();
   }
   const parsed = completeSchema.safeParse(await request.json().catch(() => null));

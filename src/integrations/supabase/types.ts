@@ -175,6 +175,14 @@ export type Database = {
         Args: { _amount: number; _ign: string }
         Returns: string
       }
+      request_withdrawal: {
+        Args: { _amount: number; _ign: string }
+        Returns: {
+          balance: number
+          status: string
+          withdrawal_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

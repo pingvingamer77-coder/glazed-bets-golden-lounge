@@ -116,7 +116,7 @@ describe("bot-api auth and input validation", () => {
     const badComplete = await handleComplete(
       new Request("http://localhost/api/public/withdrawals/complete", {
         method: "POST",
-        headers: { "x-api-key": "test-secret-key", "Content-Type": "application/json" },
+        headers: { Authorization: "Bearer test-secret-key", "Content-Type": "application/json" },
         body: JSON.stringify({ id: "not-a-uuid" }),
       }),
     );

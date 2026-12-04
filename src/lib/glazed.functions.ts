@@ -37,3 +37,13 @@ export const recordLiveBet = createServerFn({ method: "POST" })
     if (error !== null) throw new Error("Could not record bet");
     return { ok: true };
   });
+
+export const requestWithdrawal = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ ign: ignSchema, amount: z.number().int().positive().max(1_000_000_000_000) }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.rpc("request_withdrawal", { _ign: data.ign, _amount: data.amount });
+    if (error !== null) throw new Error("Could not request withdrawal");
+    const row = rows?.[0];
+    return { status: row?.status ?? "error", balance: row?.balance === null || row?.balance === undefined ? null : Number(row.balance) };
+  });

@@ -29,6 +29,13 @@
       "when": 1796334503581,
       "tag": "0003_lock_live_bets_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796425465488,
+      "tag": "0004_request_withdrawal",
+      "breakpoints": true
     }
   ]
 }
