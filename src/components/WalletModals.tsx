@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { CheckCircle2, Copy, Loader2 } from "lucide-react";
+import { Copy, Loader2 } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { usePlayerAuth } from "@/components/MinecraftAuthModal";
@@ -22,38 +22,28 @@ export function DepositModal({ open, onOpenChange }: { open: boolean; onOpenChan
   const fetchBalance = useServerFn(getPlayerBalance);
   const [raw, setRaw] = useState("");
   const [command, setCommand] = useState<string | null>(null);
-  const [startBalance, setStartBalance] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
   const amount = parseAmount(raw);
 
   const generate = useMutation({
     mutationFn: async () => {
       if (player === null || amount === null) return;
-      const { balance } = await fetchBalance({ data: { ign: player.ign } });
-      setStartBalance(Number(balance));
       setCommand(`/pay ${DEPOSIT_ACCOUNT} ${amount}`);
       setMsg(null);
     },
   });
   const check = useMutation({
     mutationFn: async () => {
-      if (player === null || startBalance === null) return;
+      if (player === null) return;
       const { balance } = await fetchBalance({ data: { ign: player.ign } });
-      const b = Number(balance);
-      if (b > startBalance) {
-        setBalance(b);
-        setDone(true);
-        setMsg(`Deposit received! New balance: ${b.toLocaleString()}`);
-        setTimeout(() => close(false), 1500);
-      } else {
-        setMsg("No deposit yet. Send the command in-game, then check again.");
-      }
+      setBalance(Number(balance));
+      close(false);
     },
+    onError: () => setMsg("Could not refresh your balance. Try again."),
   });
 
   function close(o: boolean): void {
-    if (!o) { setRaw(""); setCommand(null); setStartBalance(null); setMsg(null); setDone(false); }
+    if (!o) { setRaw(""); setCommand(null); setMsg(null); }
     onOpenChange(o);
   }
 
@@ -82,12 +72,12 @@ export function DepositModal({ open, onOpenChange }: { open: boolean; onOpenChan
                     <Copy className="size-4" />
                   </button>
                 </div>
-                <button type="button" className={btnCls} disabled={check.isPending || done} onClick={() => check.mutate()}>
+                <button type="button" className={btnCls} disabled={check.isPending} onClick={() => check.mutate()}>
                   {check.isPending ? <Loader2 className="mx-auto size-5 animate-spin" /> : "Check Status"}
                 </button>
               </>
             )}
-            {msg !== null && <p className={`flex items-center gap-2 text-sm font-bold ${done ? "text-secondary" : "text-muted-foreground"}`}>{done && <CheckCircle2 className="size-4" />}{msg}</p>}
+            {msg !== null && <p className="text-sm font-bold text-muted-foreground">{msg}</p>}
           </div>
         )}
       </DialogContent>

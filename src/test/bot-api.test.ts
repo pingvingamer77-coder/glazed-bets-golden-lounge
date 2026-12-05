@@ -54,6 +54,33 @@ describe("bot-api auth and input validation", () => {
     expect(rpc).toHaveBeenCalledWith("credit_deposit", { _ign: "Steve", _amount: 500 });
   });
 
+  it("credits million-coin deposits and amounts above the former deposit cap", async () => {
+    process.env["BOT_API_KEY"] = "test-secret-key";
+    for (const amount of [1_000_000, 1_000_000_000_001, "10000000000001"]) {
+      rpc.mockResolvedValueOnce({ data: Number(amount), error: null });
+      const response = await handleDeposit(new Request("http://localhost/api/deposit", {
+        method: "POST", headers: { Authorization: "Bearer test-secret-key" },
+        body: JSON.stringify({ ign: "Steve", amount }),
+      }));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ ok: true, balance: Number(amount) });
+      expect(rpc).toHaveBeenLastCalledWith("credit_deposit", { _ign: "Steve", _amount: Number(amount) });
+    }
+  });
+
+  it("keeps verification amounts limited to 100 through 999", async () => {
+    process.env["BOT_API_KEY"] = "test-secret-key";
+    for (const amount of [100, 999, 99, 1000, 1_000_000]) {
+      rpc.mockResolvedValueOnce({ data: "verification-id", error: null });
+      const response = await handleVerifyPost(new Request("http://localhost/api/verify", {
+        method: "POST", headers: { Authorization: "Bearer test-secret-key" },
+        body: JSON.stringify({ ign: "Steve", amount }),
+      }));
+      expect(response.status).toBe(amount === 100 || amount === 999 ? 200 : 400);
+    }
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects malformed amounts and conflicting player names before any database write", async () => {
     process.env["BOT_API_KEY"] = "test-secret-key";
     for (const body of [

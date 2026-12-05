@@ -7,7 +7,15 @@ import { usePlayerAuth } from "@/components/MinecraftAuthModal";
 
 export const Route = createFileRoute("/auth/discord/callback")({
   validateSearch: zodValidator(z.object({ code: z.string().optional() })),
-  head: () => ({ meta: [{ title: "Linking Discord — GlazedFlip" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Linking Discord — GlazedFlip" },
+    { name: "description", content: "Link your Discord account to your GlazedFlip player profile." },
+    { property: "og:title", content: "Linking Discord — GlazedFlip" },
+    { property: "og:description", content: "Connect your Discord account to GlazedFlip." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: DiscordCallback,
 });
 
