@@ -36,6 +36,13 @@
       "when": 1796425465488,
       "tag": "0004_request_withdrawal",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796467897238,
+      "tag": "0005_player_sessions",
+      "breakpoints": true
     }
   ]
 }

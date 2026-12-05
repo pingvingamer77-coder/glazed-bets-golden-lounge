@@ -10,6 +10,8 @@ const IGN_PATTERN = /^[A-Za-z0-9_]{3,16}$/u;
 export interface PlayerSession {
   ign: string;
   balance: number;
+  /** Secure session token issued by the server after bot verification. */
+  token?: string | undefined;
 }
 
 interface PlayerAuthContextValue {
@@ -57,9 +59,10 @@ export function PlayerAuthProvider({ children }: { children: ReactNode }): React
       const parsed = JSON.parse(raw) as Partial<PlayerSession>;
       if (typeof parsed.ign === "string" && isValidMinecraftIgn(parsed.ign) && typeof parsed.balance === "number") {
         const ign = parsed.ign;
-        setPlayer({ ign, balance: 0 });
+        const token = typeof parsed.token === "string" ? parsed.token : undefined;
+        setPlayer({ ign, balance: 0, token });
         void getPlayerBalance({ data: { ign } })
-          .then(({ balance }) => savePlayer({ ign, balance }))
+          .then(({ balance }) => savePlayer({ ign, balance, token }))
           .catch(() => undefined);
       }
     } catch {
@@ -165,13 +168,13 @@ function MinecraftAuthModal({
         const url = `/api/verify?ign=${encodeURIComponent(ign)}&amount=${amount}`;
         const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { success?: unknown; player?: { ign?: unknown; balance?: unknown } };
+        const data = (await res.json()) as { success?: unknown; token?: unknown; player?: { ign?: unknown; balance?: unknown } };
         if (data.success !== true || done) return;
         done = true;
         window.clearInterval(interval);
         const verifiedIgn = typeof data.player?.ign === "string" ? data.player.ign : ign;
         const rawBalance = Number(data.player?.balance);
-        onVerifiedRef.current({ ign: verifiedIgn, balance: Number.isFinite(rawBalance) ? rawBalance : 0 });
+        onVerifiedRef.current({ ign: verifiedIgn, balance: Number.isFinite(rawBalance) ? rawBalance : 0, token: typeof data.token === "string" ? data.token : undefined });
         onOpenChangeRef.current(false);
       } catch {
         // Ignore transient network errors or aborts while polling

@@ -3,8 +3,8 @@ import { handleComplete, handleDeposit, handlePending, handleVerifyGet, handleVe
 import { formatCountdown, generateVerificationAmount, isValidMinecraftIgn } from "@/components/MinecraftAuthModal";
 
 const originalBotApiKey = process.env["BOT_API_KEY"];
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc } }));
+const { rpc, insert } = vi.hoisted(() => ({ rpc: vi.fn(), insert: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc, from: () => ({ insert }) } }));
 
 afterEach(() => {
   rpc.mockReset();
@@ -75,8 +75,15 @@ describe("bot-api auth and input validation", () => {
       .mockResolvedValueOnce({ data: [{ ign: "Steve", balance: 500 }], error: null });
     const miss = await handleVerifyGet(new Request("http://localhost/api/verify?ign=Steve&amount=124"));
     expect(await miss.json()).toEqual({ success: false });
+    insert.mockResolvedValueOnce({ error: null });
     const response = await handleVerifyGet(new Request("http://localhost/api/verify?ign=Steve&amount=123"));
-    expect(await response.json()).toEqual({ success: true, player: { ign: "Steve", balance: 500 } });
+    const body = (await response.json()) as { success: boolean; token: string; player: unknown };
+    expect(body.success).toBe(true);
+    expect(body.player).toEqual({ ign: "Steve", balance: 500 });
+    expect(body.token.length).toBeGreaterThanOrEqual(40);
+    const stored = insert.mock.calls[0]?.[0] as { token_hash: string; ign: string };
+    expect(stored.ign).toBe("Steve");
+    expect(stored.token_hash).not.toBe(body.token);
     expect(rpc).toHaveBeenLastCalledWith("check_verification", { _ign: "Steve", _amount: 123 });
   });
   it("rejects unauthorized requests with 401 across all endpoints", async () => {

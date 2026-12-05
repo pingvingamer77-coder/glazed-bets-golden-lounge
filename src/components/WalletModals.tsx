@@ -107,9 +107,11 @@ export function WithdrawModal({ open, onOpenChange }: { open: boolean; onOpenCha
   const req = useMutation({
     mutationFn: async () => {
       if (player === null || amount === null) return;
-      const res = await withdraw({ data: { ign: player.ign, amount } });
+      if (player.token === undefined) { setMsg({ ok: false, text: "Please log out and log in again to withdraw." }); return; }
+      const res = await withdraw({ data: { token: player.token, amount } });
       if (res.balance !== null) setBalance(res.balance);
       if (res.status === "queued") { setMsg({ ok: true, text: "Withdrawal queued. The bot will pay you in-game shortly." }); setRaw(""); }
+      else if (res.status === "unauthorized") setMsg({ ok: false, text: "Your login has expired. Please log out and log in again." });
       else if (res.status === "insufficient") setMsg({ ok: false, text: "Amount is greater than your balance." });
       else setMsg({ ok: false, text: "Could not request withdrawal. Try again." });
     },

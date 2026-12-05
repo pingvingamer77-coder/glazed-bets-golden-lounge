@@ -61,6 +61,31 @@ export type Database = {
         }
         Relationships: []
       }
+      player_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          ign: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          ign: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          ign?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       players: {
         Row: {
           balance: number

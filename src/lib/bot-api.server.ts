@@ -139,8 +139,13 @@ export async function handleVerifyGet(request: Request): Promise<Response> {
   if (match === undefined) {
     return Response.json({ success: false }, { status: 200, headers: { "Cache-Control": "no-store" } });
   }
+  const { createPlayerSession } = await import("./player-session.server");
+  const token = await createPlayerSession(db, match.ign);
+  if (token === null) {
+    return Response.json({ error: "Database error" }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  }
   return Response.json(
-    { success: true, player: { ign: match.ign, balance: Number(match.balance) } },
+    { success: true, token, player: { ign: match.ign, balance: Number(match.balance) } },
     { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }

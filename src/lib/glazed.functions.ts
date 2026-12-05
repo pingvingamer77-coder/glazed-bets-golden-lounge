@@ -39,10 +39,13 @@ export const recordLiveBet = createServerFn({ method: "POST" })
   });
 
 export const requestWithdrawal = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ign: ignSchema, amount: z.number().int().positive().max(1_000_000_000_000) }).parse(d))
+  .inputValidator((d) => z.object({ token: z.string().min(20).max(200), amount: z.number().int().positive().max(1_000_000_000_000) }).parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin.rpc("request_withdrawal", { _ign: data.ign, _amount: data.amount });
+    const { resolvePlayerSession } = await import("./player-session.server");
+    const ign = await resolvePlayerSession(supabaseAdmin, data.token);
+    if (ign === null) return { status: "unauthorized", balance: null };
+    const { data: rows, error } = await supabaseAdmin.rpc("request_withdrawal", { _ign: ign, _amount: data.amount });
     if (error !== null) throw new Error("Could not request withdrawal");
     const row = rows?.[0];
     return { status: row?.status ?? "error", balance: row?.balance === null || row?.balance === undefined ? null : Number(row.balance) };

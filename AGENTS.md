@@ -34,3 +34,4 @@ use the editor.
 - Discord linking runs in POST /api/discord/link (src/lib/discord-link.server.ts); the bonus is paid via the `link_discord` DB function so it pays once per player and per Discord account.
 - Live bets are written only by the server (`recordLiveBet` server function); the table has no public access; the sidebar reads it via the `getLiveBets` server function.
 - Balances shown in the UI come from the database, never from localStorage alone.
+- Withdrawals identify the player only by a server-issued session token (hashed in player_sessions, created when GET /api/verify succeeds); never trust an IGN sent from the browser for money-moving actions.
