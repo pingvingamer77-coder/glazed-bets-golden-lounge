@@ -8,10 +8,22 @@ import { getPlayerBalance, requestWithdrawal } from "@/lib/glazed.functions";
 
 export const DEPOSIT_ACCOUNT = "fxzy67";
 
-function parseAmount(raw: string): number | null {
-  if (!/^\d{1,13}$/u.test(raw.trim())) return null;
-  const n = Number(raw.trim());
-  return n > 0 ? n : null;
+export function parseAmount(raw: string): number | null {
+  if (!raw) return null;
+  let str = raw.trim().toLowerCase().replace(/,/g, '');
+  let multiplier = 1;
+
+  if (str.endsWith('k')) {
+    multiplier = 1000;
+    str = str.slice(0, -1);
+  } else if (str.endsWith('m')) {
+    multiplier = 1000000;
+    str = str.slice(0, -1);
+  }
+
+  const num = parseFloat(str);
+  if (isNaN(num) || num <= 0) return null;
+  return Math.floor(num * multiplier);
 }
 
 const inputCls = "w-full rounded-xl border-2 border-border bg-background px-3 py-2 font-bold outline-hidden focus:border-secondary";
@@ -58,7 +70,7 @@ export function DepositModal({ open, onOpenChange }: { open: boolean; onOpenChan
           <div className="space-y-3">
             <label className="block space-y-1 text-sm font-extrabold">
               <span>Amount</span>
-              <input className={inputCls} inputMode="numeric" value={raw} disabled={command !== null} onChange={(e) => setRaw(e.target.value)} placeholder="e.g. 100000" />
+              <input className={inputCls} inputMode="text" value={raw} disabled={command !== null} onChange={(e) => setRaw(e.target.value)} placeholder="e.g. 100000" />
             </label>
             {command === null ? (
               <button type="button" className={btnCls} disabled={amount === null || generate.isPending} onClick={() => generate.mutate()}>
@@ -125,7 +137,7 @@ export function WithdrawModal({ open, onOpenChange }: { open: boolean; onOpenCha
             <p className="text-sm font-bold text-muted-foreground">Current balance: <span className="text-gold">{balance.toLocaleString()}</span></p>
             <label className="block space-y-1 text-sm font-extrabold">
               <span>Amount</span>
-              <input className={inputCls} inputMode="numeric" value={raw} onChange={(e) => { setRaw(e.target.value); setMsg(null); }} placeholder="e.g. 100000" />
+              <input className={inputCls} inputMode="text" value={raw} onChange={(e) => { setRaw(e.target.value); setMsg(null); }} placeholder="e.g. 100000" />
             </label>
             {tooMuch && <p className="text-sm font-bold text-destructive">Amount is greater than your balance.</p>}
             <button type="button" className={btnCls} disabled={amount === null || tooMuch || req.isPending} onClick={() => req.mutate()}>
