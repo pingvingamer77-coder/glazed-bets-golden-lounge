@@ -50,3 +50,36 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const row = rows?.[0];
     return { status: row?.status ?? "error", balance: row?.balance === null || row?.balance === undefined ? null : Number(row.balance) };
   });
+
+export const playCoinflip = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      ign: ignSchema,
+      token: z.string().min(20).max(200),
+      betAmount: z.number().int().positive().refine(Number.isSafeInteger),
+      choice: z.enum(["heads", "tails"]),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { resolvePlayerSession } = await import("./player-session.server");
+    const sessionIgn = await resolvePlayerSession(supabaseAdmin, data.token);
+    if (sessionIgn === null || sessionIgn.toLowerCase() !== data.ign.toLowerCase()) {
+      throw new Error("Your login has expired. Please log out and log in again.");
+    }
+
+    const random = new Uint8Array(1);
+    crypto.getRandomValues(random);
+    const win = ((random[0] ?? 0) & 1) === 0;
+    const { data: rows, error } = await supabaseAdmin.rpc("play_coinflip", {
+      _ign: sessionIgn,
+      _bet_amount: data.betAmount,
+      _win: win,
+    });
+    if (error !== null) throw new Error("Could not settle Coinflip");
+    const row = rows?.[0];
+    if (row?.status === "insufficient") throw new Error("Insufficient balance");
+    if (row?.status === "not_found") throw new Error("Player not found");
+    if (row?.status !== "ok") throw new Error("Could not settle Coinflip");
+    return { win: row.win, multiplier: Number(row.multiplier), newBalance: Number(row.new_balance) };
+  });

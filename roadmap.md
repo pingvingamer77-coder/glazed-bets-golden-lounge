@@ -6,3 +6,9 @@
 - [x] Verify Wallet Check Status refreshes the real balance and closes the modal.
 - [x] Accept k/m shorthand in Deposit and Withdraw amount fields.
 - [x] Save and publish the completed wallet changes.
+
+# Coinflip and number formatting
+- [ ] Add compact k/m/B formatting to the navbar and Wallet balances.
+- [ ] Install the supplied Coinflip modal and open it from the Games page.
+- [ ] Settle Coinflip wagers atomically with secure player sessions and record live bets.
+- [ ] Test Coinflip wins, losses, insufficient balances, and the browser flow.

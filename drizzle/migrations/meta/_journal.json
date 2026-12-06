@@ -43,6 +43,13 @@
       "when": 1796467897238,
       "tag": "0005_player_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796549151756,
+      "tag": "0006_play_coinflip_atomic",
+      "breakpoints": true
     }
   ]
 }

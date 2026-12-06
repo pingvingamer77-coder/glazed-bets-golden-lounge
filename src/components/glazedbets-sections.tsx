@@ -9,6 +9,7 @@ import { DISCORD_OAUTH_URL } from "@/lib/discord";
 import { getLiveBets } from "@/lib/glazed.functions";
 import { FadeIn } from "@/components/FadeIn";
 import { getMcHeadUrl, usePlayerAuth } from "@/components/MinecraftAuthModal";
+import { formatNumber } from "@/lib/utils";
 import blackjackArt from "@/assets/game-blackjack.jpg.asset.json";
 import coinflipArt from "@/assets/game-coinflip.jpg.asset.json";
 import crashArt from "@/assets/game-crash.jpg.asset.json";
@@ -84,7 +85,7 @@ export function Header(): ReactElement {
           <div className="flex items-center gap-2 rounded-l-xl border-2 border-r-0 border-border bg-card px-3 py-1.5" aria-label="Wallet Balance">
             <Coin />
             <span className="font-black text-gold tabular-nums">
-              {player !== null ? player.balance.toLocaleString("en-US") : "0"}
+              {player !== null ? formatNumber(player.balance) : "0"}
             </span>
           </div>
           <Link to="/wallet" aria-label="Wallet" className="rounded-r-xl bg-secondary px-3 py-2 text-secondary-foreground shadow-[inset_0_-3px_0_rgb(0_0_0/0.25)]">
@@ -143,7 +144,7 @@ export function PlayerCard(): ReactElement {
           <p className="truncate text-xl font-black">{player !== null ? player.ign : "Guest Player"}</p>
           <p className="flex items-center gap-1.5 font-black text-gold">
             <Coin className="size-4" />
-            {player !== null ? player.balance.toLocaleString("en-US") : "0"}
+            {player !== null ? formatNumber(player.balance) : "0"}
           </p>
           <span className="mt-1 inline-flex items-center gap-1 rounded-lg bg-secondary/15 px-2 py-0.5 text-sm font-extrabold text-secondary">
             <Crown className="size-4" /> Sprinkle Rank
@@ -178,9 +179,9 @@ export function Hero(): ReactElement {
   );
 }
 
-function GameTile({ game, eager }: { game: Game; eager: boolean }): ReactElement {
-  return (
-    <Link to="/games" className="group relative block">
+function GameTile({ game, eager, onCoinflipClick }: { game: Game; eager: boolean; onCoinflipClick?: (() => void) | undefined }): ReactElement {
+  const content = (
+    <>
       <Frost />
       <div className="relative aspect-[3/4] overflow-hidden rounded-xl border-2 border-border transition duration-300 group-hover:-translate-y-1 group-hover:border-frost/60">
         <img src={game.art} alt={game.name} loading={eager ? "eager" : "lazy"} className="size-full object-cover transition duration-500 group-hover:scale-110" />
@@ -190,8 +191,12 @@ function GameTile({ game, eager }: { game: Game; eager: boolean }): ReactElement
         )}
         <span className="absolute inset-x-0 bottom-2 text-center text-base font-black drop-shadow-[0_2px_2px_rgb(0_0_0/0.8)] sm:text-lg">{game.name}</span>
       </div>
-    </Link>
+    </>
   );
+  if (game.name === "Coinflip" && onCoinflipClick !== undefined) {
+    return <button type="button" onClick={onCoinflipClick} className="group relative block w-full">{content}</button>;
+  }
+  return <Link to="/games" className="group relative block">{content}</Link>;
 }
 
 export function GamesSection({
@@ -199,11 +204,13 @@ export function GamesSection({
   q,
   onTabChange,
   onQueryChange,
+  onCoinflipClick,
 }: {
   tab: Category;
   q: string;
   onTabChange: (tab: Category) => void;
   onQueryChange: (q: string) => void;
+  onCoinflipClick?: (() => void) | undefined;
 }): ReactElement {
   const shown = games.filter((g) => (tab === "All" || g.category === tab) && g.name.toLowerCase().includes(q.toLowerCase()));
   return (
@@ -240,7 +247,7 @@ export function GamesSection({
         <div className="grid grid-cols-3 gap-x-3 gap-y-5 lg:grid-cols-4">
           {shown.map((g, i) => (
             <FadeIn key={g.name} delay={i * 0.05}>
-              <GameTile game={g} eager={i < 4} />
+              <GameTile game={g} eager={i < 4} onCoinflipClick={onCoinflipClick} />
             </FadeIn>
           ))}
         </div>

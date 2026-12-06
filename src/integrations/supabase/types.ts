@@ -196,6 +196,15 @@ export type Database = {
           status: string
         }[]
       }
+      play_coinflip: {
+        Args: { _bet_amount: number; _ign: string; _win: boolean }
+        Returns: {
+          multiplier: number
+          new_balance: number
+          status: string
+          win: boolean
+        }[]
+      }
       record_verification: {
         Args: { _amount: number; _ign: string }
         Returns: string
