@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { FadeIn } from "@/components/FadeIn";
-import { GamesSection, gamesSearchSchema, Hero, LiveBets, PlayerCard } from "@/components/glazedbets-sections";
+import { GamesSection, gamesSearchSchema, Hero } from "@/components/glazedbets-sections";
+import { SidebarWidget } from "@/components/SidebarWidget";
 
 export const Route = createFileRoute("/")({
   validateSearch: zodValidator(gamesSearchSchema),
@@ -24,15 +25,9 @@ function Index(): ReactElement {
   const navigate = Route.useNavigate();
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-      <div id="live" className="order-2 lg:order-1">
-        <LiveBets />
-      </div>
-      <main className="order-1 min-w-0 space-y-6 lg:order-2">
-        <div className="grid gap-4 md:grid-cols-2">
-          <FadeIn className="h-full"><PlayerCard /></FadeIn>
-          <FadeIn delay={0.08} className="h-full"><Hero /></FadeIn>
-        </div>
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <main className="min-w-0 space-y-6">
+        <FadeIn><Hero /></FadeIn>
         <GamesSection
           tab={tab}
           q={q}
@@ -40,6 +35,7 @@ function Index(): ReactElement {
           onQueryChange={(nextQ) => { void navigate({ to: ".", search: (prev) => ({ ...prev, q: nextQ }), replace: true }); }}
         />
       </main>
+      <FadeIn delay={0.1}><SidebarWidget /></FadeIn>
     </div>
   );
 }

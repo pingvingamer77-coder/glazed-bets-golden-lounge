@@ -63,9 +63,9 @@ export function Frost(): ReactElement {
 
 export function Header(): ReactElement {
   const { pathname } = useLocation();
-  const { player, openAuthModal } = usePlayerAuth();
+  const { player, openAuthModal, discordLinked } = usePlayerAuth();
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-border bg-background/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
         <Link to="/" className="flex items-center gap-2">
           <span className="grid size-9 place-items-center rounded-full bg-neon glow-pink">
@@ -81,42 +81,40 @@ export function Header(): ReactElement {
             <Radio className="size-5" /> Live
           </Link>
         </nav>
-        <div className="ml-auto flex items-center">
-          <div className="flex items-center gap-2 rounded-l-xl border-2 border-r-0 border-border bg-card px-3 py-1.5" aria-label="Wallet Balance">
-            <Coin />
-            <span className="font-black text-gold tabular-nums">
-              {player !== null ? formatNumber(player.balance) : "0"}
-            </span>
-          </div>
-          <Link to="/wallet" aria-label="Wallet" className="rounded-r-xl bg-secondary px-3 py-2 text-secondary-foreground shadow-[inset_0_-3px_0_rgb(0_0_0/0.25)]">
-            <Wallet className="size-5" />
+        <div className="ml-auto flex items-center gap-2">
+          <Link to="/wallet" aria-label="Wallet balance" className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-1.5 transition hover:border-secondary">
+            <Coin className="size-4" />
+            <span className="font-black text-gold tabular-nums">{player !== null ? formatNumber(player.balance) : "0"}</span>
+            <Wallet className="hidden size-4 text-muted-foreground sm:block" />
           </Link>
+          {player !== null ? (
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="flex items-center gap-2 rounded-xl border border-border bg-card py-1 pl-1 pr-1 text-sm font-black text-foreground transition hover:border-secondary sm:pr-3"
+            >
+              <img src={getMcHeadUrl(player.ign)} alt={player.ign} width={28} height={28} className="size-7 rounded-lg [image-rendering:pixelated]" />
+              <span className="hidden max-w-28 truncate sm:inline">{player.ign}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="rounded-xl bg-neon px-4 py-2 text-sm font-black text-primary-foreground transition hover:glow-pink"
+            >
+              Login
+            </button>
+          )}
+          {player !== null && !discordLinked && (
+            <a
+              href={DISCORD_OAUTH_URL}
+              className="rounded-xl bg-primary px-3 py-2 text-sm font-black text-primary-foreground transition hover:glow-pink"
+            >
+              <span className="sm:hidden">+2.5M</span>
+              <span className="hidden sm:inline">Link for 2.5M</span>
+            </a>
+          )}
         </div>
-        {player !== null ? (
-          <button
-            type="button"
-            onClick={openAuthModal}
-            className="flex items-center gap-2 rounded-xl border-2 border-border bg-card px-2.5 py-1.5 text-sm font-black text-foreground transition hover:border-secondary"
-          >
-            <img src={getMcHeadUrl(player.ign)} alt={player.ign} width={24} height={24} className="size-6 rounded-md [image-rendering:pixelated]" />
-            <span className="hidden max-w-24 truncate sm:inline">{player.ign}</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={openAuthModal}
-            className="rounded-xl border-2 border-border bg-card px-3 py-2 text-sm font-black text-foreground transition hover:border-secondary"
-          >
-            Login
-          </button>
-        )}
-        <a
-          href={DISCORD_OAUTH_URL}
-          className="rounded-xl bg-primary px-3 py-2 text-sm font-black text-primary-foreground shadow-[inset_0_-3px_0_rgb(0_0_0/0.25)] hover:glow-pink"
-        >
-          <span className="sm:hidden">Discord</span>
-          <span className="hidden sm:inline">Connect Discord</span>
-        </a>
       </div>
     </header>
   );
@@ -151,27 +149,20 @@ export function PlayerCard(): ReactElement {
           </span>
         </div>
       </div>
-      <div className="relative mt-4">
-        <div className="mb-1.5 flex justify-between text-sm font-bold text-muted-foreground">
-          <span>120K to wager for <span className="text-primary">Glazed</span></span><span>47%</span>
-        </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-background">
-          <div className="h-full w-[47%] rounded-full bg-neon" />
-        </div>
-      </div>
     </section>
   );
 }
 
 export function Hero(): ReactElement {
   return (
-    <section className="relative h-full overflow-hidden rounded-2xl border-2 border-border bg-card p-6 sm:p-8">
-      <Frost />
-      <img src={jackpotArt.url} alt="" fetchPriority="high" className="absolute -right-6 bottom-0 h-full w-40 object-cover opacity-90 [mask-image:linear-gradient(to_left,black_40%,transparent)] sm:w-64" />
-      <div className="relative max-w-sm">
-        <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-secondary"><Sparkles className="size-4" /> Built for DonutSMP</span>
-        <h1 className="mt-2 text-3xl font-black leading-tight sm:text-4xl">GlazedFlip — <span className="text-neon">The Sweetest Wins.</span></h1>
-        <Link to="/games" className="mt-5 inline-block rounded-xl bg-neon px-6 py-3 font-black text-primary-foreground shadow-[inset_0_-4px_0_rgb(0_0_0/0.25)] glow-pink transition hover:scale-105">
+    <section className="relative overflow-hidden rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
+      <img src={jackpotArt.url} alt="" fetchPriority="high" className="absolute -right-4 inset-y-0 h-full w-32 object-cover opacity-80 [mask-image:linear-gradient(to_left,black_40%,transparent)] sm:w-52" />
+      <div className="relative flex items-center justify-between gap-4 pr-24 sm:pr-48">
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-secondary"><Sparkles className="size-3.5" /> Built for DonutSMP</span>
+          <h1 className="mt-1 text-xl font-black leading-tight sm:text-2xl">The <span className="text-neon">Sweetest Wins.</span></h1>
+        </div>
+        <Link to="/games" className="shrink-0 rounded-xl bg-neon px-4 py-2 text-sm font-black text-primary-foreground glow-pink transition hover:scale-105">
           Play Now
         </Link>
       </div>
@@ -183,13 +174,13 @@ function GameTile({ game, eager, onCoinflipClick }: { game: Game; eager: boolean
   const content = (
     <>
       <Frost />
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl border-2 border-border transition duration-300 group-hover:-translate-y-1 group-hover:border-frost/60">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border transition duration-300 group-hover:-translate-y-1 group-hover:border-frost/60">
         <img src={game.art} alt={game.name} loading={eager ? "eager" : "lazy"} className="size-full object-cover transition duration-500 group-hover:scale-110" />
         <div className={`absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t ${game.tint} to-transparent`} />
         {game.isNew === true && (
           <span className="absolute left-2 top-2 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-black uppercase text-primary-foreground">New</span>
         )}
-        <span className="absolute inset-x-0 bottom-2 text-center text-base font-black drop-shadow-[0_2px_2px_rgb(0_0_0/0.8)] sm:text-lg">{game.name}</span>
+        <span className="absolute inset-x-0 bottom-2 text-center text-sm font-black drop-shadow-[0_2px_2px_rgb(0_0_0/0.8)] sm:text-base">{game.name}</span>
       </div>
     </>
   );
@@ -244,7 +235,7 @@ export function GamesSection({
       {shown.length === 0 ? (
         <p className="py-10 text-center font-bold text-muted-foreground">No games match “{q}”.</p>
       ) : (
-        <div className="grid grid-cols-3 gap-x-3 gap-y-5 lg:grid-cols-4">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {shown.map((g, i) => (
             <FadeIn key={g.name} delay={i * 0.05}>
               <GameTile game={g} eager={i < 4} onCoinflipClick={onCoinflipClick} />

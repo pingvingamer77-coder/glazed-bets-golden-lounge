@@ -35,7 +35,7 @@ function readStoredIgn(): string | null {
 function DiscordCallback(): ReactElement {
   const { code } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { setBalance } = usePlayerAuth();
+  const { setBalance, setDiscordLinked } = usePlayerAuth();
   const [state, setState] = useState<State>({ kind: "loading" });
   const started = useRef(false);
 
@@ -58,13 +58,14 @@ function DiscordCallback(): ReactElement {
           return;
         }
         setBalance(data.balance);
+        setDiscordLinked(true);
         setState({ kind: "done", balance: data.balance });
         setTimeout(() => { void navigate({ to: "/" }); }, 2000);
       } catch {
         setState({ kind: "error", message: "Network error. Try again." });
       }
     })();
-  }, [code, navigate, setBalance]);
+  }, [code, navigate, setBalance, setDiscordLinked]);
 
   return (
     <div className="grid min-h-[60vh] place-items-center px-4">

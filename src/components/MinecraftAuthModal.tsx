@@ -18,6 +18,8 @@ interface PlayerAuthContextValue {
   player: PlayerSession | null;
   openAuthModal: () => void;
   setBalance: (balance: number) => void;
+  discordLinked: boolean;
+  setDiscordLinked: (linked: boolean) => void;
   logout: () => void;
 }
 
@@ -51,6 +53,16 @@ export function usePlayerAuth(): PlayerAuthContextValue {
 export function PlayerAuthProvider({ children }: { children: ReactNode }): ReactElement {
   const [player, setPlayer] = useState<PlayerSession | null>(null);
   const [open, setOpen] = useState(false);
+  const [discordLinked, setDiscordLinked] = useState(false);
+  const currentIgn = player?.ign;
+
+  useEffect(() => {
+    setDiscordLinked(false);
+    if (currentIgn === undefined) return;
+    void getPlayerBalance({ data: { ign: currentIgn } })
+      .then((r) => setDiscordLinked(r.discordLinked))
+      .catch(() => undefined);
+  }, [currentIgn]);
 
   useEffect(() => {
     try {
@@ -98,7 +110,7 @@ export function PlayerAuthProvider({ children }: { children: ReactNode }): React
   };
 
   return (
-    <PlayerAuthContext.Provider value={{ player, openAuthModal: () => setOpen(true), setBalance, logout }}>
+    <PlayerAuthContext.Provider value={{ player, openAuthModal: () => setOpen(true), setBalance, discordLinked, setDiscordLinked, logout }}>
       {children}
       <MinecraftAuthModal open={open} onOpenChange={setOpen} player={player} onVerified={savePlayer} onLogout={logout} />
     </PlayerAuthContext.Provider>
